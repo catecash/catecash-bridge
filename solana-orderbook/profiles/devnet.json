@@ -1,0 +1,14 @@
+{
+  "network": "solana-devnet",
+  "rpc": "https://api.devnet.solana.com",
+  "solana_genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "mint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+  "cate_genesis": "6b9c4d783359202111571c123309b2c0511d1bf9036f74dee4921f04e1f0a9cf",
+  "program": "6Daor44V9m9SgnPG9Hc46rznG1mwFKMFJZMNuH5sZTpX",
+  "program_data": "F8fntUN4R2Yge8YwU8MmnJScPfvCZVt3GggZdJefbyXK",
+  "program_sha256": "79ff8b6faf6324b915b334a9119bc9b049116bbe14366b22c3fc2307e0ede5b0",
+  "upgrade_authority": "3d6Ji4d27Nq8JQSFd3iH8TXKwe3zUcBPaQLhfNaRGkD5",
+  "units": 100000,
+  "funded_tests_enabled": false,
+  "archived": "Historical USDC-only Devnet deployment; use the owner-only recovery record for any preexisting escrow"
+}

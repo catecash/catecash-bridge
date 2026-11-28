@@ -1,0 +1,14 @@
+{
+  "network": "solana-testnet",
+  "rpc": "https://api.testnet.solana.com",
+  "solana_genesis": "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY",
+  "mint": "DiLK5ez8H7dRXVmeb3gXnmHVmVJZBAxvvWuEvPibuffS",
+  "asset_label": "mock USDC (no value)",
+  "cate_genesis": "6b9c4d783359202111571c123309b2c0511d1bf9036f74dee4921f04e1f0a9cf",
+  "program": "CiouR2E4fTiWvFcTAeCyLke8VQYapFU3VjUWbiEFTAuB",
+  "program_data": null,
+  "program_sha256": null,
+  "upgrade_authority": "CZncppRrqiQnYjkKYzvpmJsHnJwy8B78buVFDEThjdrX",
+  "units": 100000,
+  "funded_tests_enabled": false
+}

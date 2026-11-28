@@ -1,0 +1,18 @@
+{
+  "network": "solana-devnet",
+  "rpc": "https://api.devnet.solana.com",
+  "solana_genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "mint": "2HRmb6QN45SNNG3uxfqSSZS9cHQNu9iLyUUvTMpazm3t",
+  "token_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+  "asset_label": "DEVNET MOCK Catecoin (no value)",
+  "cate_genesis": "6b9c4d783359202111571c123309b2c0511d1bf9036f74dee4921f04e1f0a9cf",
+  "program": "Ezb8BCcJm2daque4ZvJbfqzKeFT8V4br7YYSRooToG4k",
+  "program_sha256": "0e79c84c5ada2d643b84b0ca4ecc2c8235c1b51a8d4ffa49434cf87e930b356a",
+  "upgrade_authority": "3d6Ji4d27Nq8JQSFd3iH8TXKwe3zUcBPaQLhfNaRGkD5",
+  "admin_pubkey": "3d6Ji4d27Nq8JQSFd3iH8TXKwe3zUcBPaQLhfNaRGkD5",
+  "allowed_mints": "2HRmb6QN45SNNG3uxfqSSZS9cHQNu9iLyUUvTMpazm3t@token2022",
+  "units": 100000,
+  "funded_tests_enabled": true,
+  "program_data": "BzZvy4AWM8BYD4RTe7hQghas5Himk2u3hfwkzijEtC4X",
+  "fixed_rate": "100 Catecoin per 1 Catecash"
+}

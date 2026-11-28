@@ -1,0 +1,18 @@
+{
+  "network": "solana-devnet",
+  "rpc": "https://api.devnet.solana.com",
+  "solana_genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "mint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+  "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "asset_label": "Circle test USDC",
+  "cate_genesis": "6b9c4d783359202111571c123309b2c0511d1bf9036f74dee4921f04e1f0a9cf",
+  "program": "Ezb8BCcJm2daque4ZvJbfqzKeFT8V4br7YYSRooToG4k",
+  "program_sha256": "34337ab31a09a5fa98a4dc9e67ef6a8821caf4077c16a12a2325c78e1ff4ed13",
+  "upgrade_authority": "3d6Ji4d27Nq8JQSFd3iH8TXKwe3zUcBPaQLhfNaRGkD5",
+  "admin_pubkey": "3d6Ji4d27Nq8JQSFd3iH8TXKwe3zUcBPaQLhfNaRGkD5",
+  "allowed_mints": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU@legacy,HHei5P5ojtAr3kpt53aAEsi4U4M4tAWjQf5xyxyh1qiN@token2022",
+  "units": 100000,
+  "funded_tests_enabled": false,
+  "program_data": "BzZvy4AWM8BYD4RTe7hQghas5Himk2u3hfwkzijEtC4X",
+  "archived": "Superseded by devnet-catecoin-twin; historical mint disabled"
+}
