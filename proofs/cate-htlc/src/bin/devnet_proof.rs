@@ -124,14 +124,26 @@ fn main() {
     let request: Value = serde_json::from_str(&input_json).unwrap();
     let key_bytes: [u8; 32] = hex::decode(field(&request, "secret_hex")).unwrap().try_into().unwrap();
     let taker = SecretKey::from_secret_bytes(key_bytes).unwrap();
-    let maker = SecretKey::from_secret_bytes([0x11; 32]).unwrap(); // devnet proof only
+    let maker_bytes: [u8; 32] = hex::decode(field(&request, "maker_secret_hex")).unwrap().try_into().unwrap();
+    let maker = SecretKey::from_secret_bytes(maker_bytes).unwrap();
+    let maker_pubkey = PublicKey::from_secret_key(&maker);
+    let taker_pubkey = PublicKey::from_secret_key(&taker);
+    if request["action"] == "identity" {
+        println!("{}", json!({
+            "maker_cate_claim_key_hex": hex::encode(maker_pubkey.serialize()),
+            "taker_cate_refund_key_hex": hex::encode(taker_pubkey.serialize()),
+        }));
+        return;
+    }
     let taker_script = p2pkh(&PublicKey::from_secret_key(&taker));
     let maker_script = p2pkh(&PublicKey::from_secret_key(&maker));
     let tip = unsigned(&request, "tip_height") as u32;
     let expiry = tip + 120;
-    let refund_height = tip + 4;
+    let default_refund_height = tip + 4;
     let utxos = request["utxos"].as_array().expect("two UTXOs required");
     assert_eq!(utxos.len(), 2);
+    let terms = request["swaps"].as_array();
+    if let Some(terms) = terms { assert_eq!(terms.len(), 2); }
 
     let mut result = Vec::new();
     for (i, coin) in utxos.iter().enumerate() {
@@ -140,7 +152,14 @@ fn main() {
         let value = unsigned(coin, "value");
         assert!(value > LOCK_AMOUNT + FEE);
         let prior = output(value, &prior_script);
-        let secret = [0x33 + i as u8; 32]; // devnet proof only; unique per HTLC
+        let secret: [u8; 32] = if let Some(terms) = terms {
+            let path = field(&terms[i], "path");
+            assert_eq!(path, if i == 0 { "claim" } else { "refund" });
+            hex::decode(field(&terms[i], "secret_hex")).unwrap().try_into().unwrap()
+        } else {
+            [0x33 + i as u8; 32] // original devnet proof fixture
+        };
+        let refund_height = terms.map_or(default_refund_height, |terms| unsigned(&terms[i], "refund_height") as u32);
         let hash: [u8; 32] = Sha256::digest(secret).into();
         let redeem_script = redeem(&hash, &PublicKey::from_secret_key(&maker),
             &PublicKey::from_secret_key(&taker), refund_height);
@@ -165,6 +184,10 @@ fn main() {
             "spend_hex": hex::encode(spend.zcash_serialize_to_vec().unwrap()),
             "redeem_script_hex": hex::encode(redeem_script),
             "refund_height": refund_height,
+            "secret_hash_hex": hex::encode(hash),
+            "maker_cate_claim_key_hex": hex::encode(maker_pubkey.serialize()),
+            "taker_cate_refund_key_hex": hex::encode(taker_pubkey.serialize()),
+            "cate_atoms": LOCK_AMOUNT,
         }));
     }
     println!("{}", json!({"network":"catecash-devnet", "tip_height":tip, "swaps":result}));

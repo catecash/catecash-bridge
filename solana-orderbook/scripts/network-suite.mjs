@@ -202,6 +202,39 @@ async function recordDevnetToken2022Deployment(profile, path, binaryPath) {
   console.log('PASS recorded Devnet token-only deployment');
 }
 
+async function recordMainnetDeployment(profile, path, binaryPath) {
+  check(profile.network === 'solana-mainnet' && profile.token_program === token2022Program,
+    'record deployment is for the pinned Mainnet Token-2022 profile only');
+  check(!!binaryPath, 'built SBF binary path is required');
+  check(await rpc(profile, 'getGenesisHash') === profile.solana_genesis, 'Mainnet genesis');
+  const mint = await account(profile, profile.mint, 'jsonParsed');
+  check(!!mint && mint.owner === token2022Program && mint.data?.parsed?.type === 'mint' &&
+    mint.data.parsed.info.decimals === 6 &&
+    mint.data.parsed.info.mintAuthority === null &&
+    mint.data.parsed.info.freezeAuthority === null,
+  'pinned six-decimal Catecoin mint without mint or freeze authority');
+  const program = await account(profile, profile.program, 'base64');
+  check(!!program && program.executable && program.owner === loader, 'Mainnet program executable');
+  const programBytes = Buffer.from(program.data[0], 'base64');
+  check(programBytes.readUInt32LE(0) === 2, 'program account layout');
+  const programData = base58(programBytes.subarray(4, 36));
+  const data = await account(profile, programData, 'base64');
+  check(!!data && data.owner === loader, 'program data owner');
+  const dataBytes = Buffer.from(data.data[0], 'base64');
+  check(dataBytes.readUInt32LE(0) === 3 && dataBytes[12] === 1, 'program data layout');
+  check(base58(dataBytes.subarray(13, 45)) === profile.upgrade_authority, 'upgrade authority');
+  const binary = await readFile(binaryPath);
+  const builtHash = createHash('sha256').update(binary).digest('hex');
+  check(builtHash === profile.candidate_sha256, 'binary matches frozen Mainnet candidate', builtHash);
+  check(dataBytes.subarray(45, 45 + binary.length).equals(binary) &&
+    dataBytes.subarray(45 + binary.length).every(byte => byte === 0),
+  'deployed bytecode matches candidate build (including loader padding)');
+  const deployedHash = createHash('sha256').update(dataBytes.subarray(45)).digest('hex');
+  await writeFile(path, JSON.stringify({ ...profile, program_data: programData,
+    program_sha256: deployedHash, funded_tests_enabled: false }, null, 2) + '\n');
+  console.log('PASS recorded pinned Mainnet deployment');
+}
+
 function listCases(profile) {
   const cases = [
     ['cluster genesis', 'read-only'],
@@ -241,6 +274,10 @@ async function main() {
     await recordDevnetToken2022Deployment(profile, path, option(process.argv.slice(4), '--binary'));
     return;
   }
+  if (command === 'record-mainnet') {
+    await recordMainnetDeployment(profile, path, option(process.argv.slice(4), '--binary'));
+    return;
+  }
   if (command === 'preflight') {
     const args = process.argv.slice(4);
     await preflight(profile, option(args, '--wallet'), option(args, '--source'));
@@ -252,6 +289,7 @@ async function main() {
   if (!profile.funded_tests_enabled) throw new Error('funded cases disabled in this profile');
   if (!profile.program || !profile.cate_genesis) throw new Error('reviewed program and CATE genesis required');
   const maker = option(rest, '--maker');
+  const taker = option(rest, '--taker');
   const source = option(rest, '--source');
   const record = option(rest, '--record');
   if (!maker || !source || !record) throw new Error('funded case needs --maker, --source, and --record');
@@ -270,6 +308,7 @@ async function main() {
     env: {
       ...process.env,
       CATE_USDC_MINT: profile.mint,
+      ...(taker ? { CATE_TEST_TAKER_KEYPAIR: taker } : {}),
       ...(profile.allowed_mints ? { CATE_ALLOWED_MINTS: profile.allowed_mints } : {}),
       ...(profile.network === 'solana-mainnet' ? { CATE_MAINNET_LIVE_TEST_PROGRAM: profile.program } : {}),
     },

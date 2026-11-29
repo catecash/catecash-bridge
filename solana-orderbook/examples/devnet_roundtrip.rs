@@ -368,6 +368,7 @@ fn record(
     program: Pubkey,
     rpc: &RpcClient,
     mint: Pubkey,
+    taker_key_file: Option<&str>,
 ) -> Result<Value> {
     if path.exists() {
         let saved: Value = serde_json::from_slice(&fs::read(path)?)?;
@@ -417,7 +418,12 @@ fn record(
         before.owner == maker.pubkey() && before.mint == mint && before.amount >= profile().units,
         "invalid or insufficient maker token account",
     )?;
-    let taker = Keypair::new();
+    let taker = if let Some(file) = taker_key_file {
+        check(Path::new(file).is_absolute(), "taker key path must be absolute")?;
+        read_keypair_file(file).map_err(|e| format!("taker keypair: {e}"))?
+    } else {
+        Keypair::new()
+    };
     let recipient = Keypair::new();
     let id: [u8; 32] = Sha256::digest(Keypair::new().to_bytes()).into();
     let secret: [u8; 32] = Sha256::digest(Keypair::new().to_bytes()).into();
@@ -434,7 +440,9 @@ fn record(
         "maker": maker.pubkey().to_string(),
         "source": source.to_string(),
         "source_before": before.amount,
-        "taker_key_hex": hex::encode(taker.to_bytes()),
+        "taker_key_hex": if taker_key_file.is_none() { Some(hex::encode(taker.to_bytes())) } else { None },
+        "taker_key_file": taker_key_file,
+        "taker_pubkey": taker.pubkey().to_string(),
         "recipient_key_hex": hex::encode(recipient.to_bytes()),
         "id_hex": hex::encode(id),
         "secret_hex": hex::encode(secret),
@@ -491,8 +499,16 @@ fn main() -> Result<()> {
         rpc.get_account(&program)?.executable,
         "program is not executable on selected cluster",
     )?;
-    let saved = record(path, mode, &maker, source, program, &rpc, mint)?;
-    let taker = Keypair::from_bytes(&bytes::<64>(field(&saved, "taker_key_hex")?)?)?;
+    let saved = record(path, mode, &maker, source, program, &rpc, mint,
+        env::var("CATE_TEST_TAKER_KEYPAIR").ok().as_deref())?;
+    let taker = if let Some(file) = saved["taker_key_file"].as_str() {
+        read_keypair_file(file).map_err(|e| format!("taker keypair: {e}"))?
+    } else {
+        Keypair::from_bytes(&bytes::<64>(field(&saved, "taker_key_hex")?)?)?
+    };
+    if let Some(pubkey) = saved["taker_pubkey"].as_str() {
+        check(taker.pubkey().to_string() == pubkey, "record taker key mismatch")?;
+    }
     let recipient = Keypair::from_bytes(&bytes::<64>(field(&saved, "recipient_key_hex")?)?)?;
     let id = bytes::<32>(field(&saved, "id_hex")?)?;
     let secret = bytes::<32>(field(&saved, "secret_hex")?)?;

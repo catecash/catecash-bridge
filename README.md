@@ -1,8 +1,10 @@
 # Catecash bridge prototype
 
-**Current direction:** [Native CATE ↔ Solana USDC system design](docs/solana-swap-system-design.md). It specifies the on-chain order book, server roles, Chrome wallet flow, and external Catecash swap client, with no wrapped CATE mint or Zebra node changes. This is a design, not a deployed service.
+[Get started with Codex](CODEX.md): installation, credentials, launch, and monitoring.
 
-The agreed [six implementation steps and current progress](docs/solana-swap-implementation-steps.md) are tracked separately. Step 1 has an external, offline CATE HTLC script proof; the live devnet round trip is still open.
+**Current direction:** [Fixed-rate native Catecash ↔ Solana Catecoin swap](docs/solana-swap-system-design.md): exactly 100 Catecoin per 1 Catecash. The Solana program enforces the ratio; there is no price book or USDC support for new swaps. The Mainnet program is not deployed.
+
+The agreed [six implementation steps and current progress](docs/solana-swap-implementation-steps.md) are tracked separately. Step 1 proved the CATE HTLC claim and refund on local devnet. Step 2 has an unaudited [Solana swap escrow prototype](solana-orderbook/README.md). Step 3 now has one isolated cross-chain rehearsal: confirmed CATE locks drove a mock USDC claim and the CATE and Solana refund paths. Wallet integration and public release gates remain open.
 
 **Design decision (2026-11-26): The committee-minted wCATE route is rejected for public liquidity pools.** A signer threshold can authorize an unbacked mint, and the owner can raise the cap. Such tokens could be sold into a pool for its ETH, WETH, or WBNB. The Ethereum token and SmartCatecash escrow constructors now run only on Hardhat's local chain ID 31337. This code is retained for local threat-model tests, not deployment. See [bridge redesign](docs/bridge-redesign.md).
 
